@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!--
+    Filename: cards.html
+    Author:   Danielle Guillemin (guillemin3319)
+    Date:     Winter 2025
+    Purpose:  CWEB 190 Assignment #1
+-->
+  <title>Assignment #1 - Card Dealer</title>
+  <link rel="stylesheet" href="styles/cards.css" />
+</head>
+<body>
+
+<script>
+  "use strict";
+
+  // Create variables for objects
+
+  const tableHead = //create header for stats table
+          "<thead> <tr> <th>Number of Cards</th> <th>Frequency</th>" +
+          " <th>Percent of Total</th> </tr> </thead>";
+
+  const cards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'a', 'j', 'k', 'q'];
+
+  const below10 = cards.length - 5;
+
+  let cardNumber = [];
+
+  let previousCards = [];
+
+  let totalDeals = 0;
+
+  let shuffles = 0;
+
+  let dealtCards = 0;
+
+
+  
+  // Shuffle cards
+  function generateCard() {
+    return Math.floor(Math.random() * 13);
+  }
+
+  //change card image
+  function dealCards() {
+    dealtCards = 1;
+    document.getElementById("cards").innerHTML =
+            `<img src="images/blank.png" height="225" width="150" id="image${dealtCards}" alt="Blank card"/>`;
+
+    setTimeout(dealCard, 100);
+  }
+
+
+  //make sure only 10 deals are shown, and display
+  function updatePreviousDeals() {
+    let arrayLength, lastTen;
+    arrayLength = previousCards.length;
+
+    if (arrayLength > 10) {
+      previousCards.shift();
+      arrayLength--;
+    }
+    lastTen = "The points scored for the previous 10 deals were: "+ previousCards.join(", ");
+
+    document.getElementById("pPreviousTenDeals").innerHTML = lastTen;
+  }
+
+  //display card stats
+  function updateFrequencies(dealtCards) {
+    let strStatsTable, i;
+
+    if (cardNumber[dealtCards]) {
+      cardNumber[dealtCards]++;
+    } else {
+      cardNumber[dealtCards] = 1;
+    }
+    totalDeals++;
+
+    document.getElementById("pTotalDeals").innerHTML = "Stats for " + totalDeals + " deals:";
+    strStatsTable = tableHead + "<tbody>";
+    for (i = 1; i < cardNumber.length; i++) {
+      const cardNum = cardNumber[i] ? cardNumber[i] : 0;
+      strStatsTable += "<tr><td>" + i + "</td><td>" + cardNum + "</td><td>" +
+              (cardNum / totalDeals * 100).toFixed(3) + "%</td></tr>";
+    }
+    document.getElementById("tblStats").innerHTML = strStatsTable + "</tbody>";
+  }
+
+
+  //prevents users from clicking more than once, then deals card
+  function dealOnce() {
+
+    document.getElementById("image1").removeEventListener("click", dealOnce);
+    document.getElementById("image2").removeEventListener("click", dealOnce);
+
+    dealCards();
+  }
+
+  function processDeal(dealtCards) {
+    updatePreviousDeals(dealtCards);
+    updateFrequencies(dealtCards);
+
+    document.getElementById("image1").addEventListener("click", dealOnce);
+    document.getElementById("image2").addEventListener("click", dealOnce);
+  }
+
+  //shuffles card, stops if greater than ten
+  function dealCard() {
+    let cardValue = generateCard();
+
+    document.getElementById("image" + dealtCards).src = `images/${cards[cardValue]}.png`;
+
+    shuffles++;
+    if (shuffles < 10) {
+      setTimeout(dealCard, 100);
+    } else {
+      shuffles = 0;
+      if (cardValue < below10) {
+        dealtCards++;
+        document.getElementById("cards").innerHTML +=
+                `<img src="images/blank.png" id="image${dealtCards}" alt="Image of Card"/>`;
+        setTimeout(dealCard, 100);
+
+      } else {
+        processDeal(dealtCards);
+
+      }
+    }
+  }
+
+
+</script>
+
+<h1>Card Dealer</h1>
+
+<p><strong>Click on either card to shuffle and deal:</strong></p>
+
+<p id="cards">
+  <img src="images/blank.png" alt="Image of card" id="image1" onclick="dealOnce()"/>
+  <img src="images/blank.png" alt="Image of card" id="image2" onclick="dealOnce()"/>
+</p>
+
+<p id="pPoints"><strong></strong><br/></p>
+<p id="pTotalPoints"><strong></strong><br/></p>
+<p id="pPreviousTenDeals">The points scored on the previous 10 deals were: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0</p>
+
+<h2>Card Statistics:</h2>
+<p id="pTotalDeals">My card statistics for a total of 0 deals:</p>
+<table id="tblStats">
+</table>
+</body>
+</html>
